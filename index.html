@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#D96B43" />
+  <title>KidCurator AI — Watch Together, Practice Offline</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <polygon points="8,5 19,12 8,19" fill="currentColor"/>
+            </svg>
+          </div>
+          <span>KidCurator AI</span>
+        </div>
+        <button class="child-pill" id="headerChildPill" type="button" title="Switch to Family profile">
+          <span class="child-dot"></span>
+          <span id="headerChildLabel">Maya · Age 4</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- ==================== VIEW 1: TODAY (PARENT DASHBOARD) ==================== -->
+      <section class="view active" id="view-today">
+        <!-- Active Tonight's Moment Hero -->
+        <div class="tonight-hero" id="tonightHero"></div>
+
+        <!-- Quick AI Planner Input -->
+        <div class="planner-box">
+          <label for="concernInput">Something else coming up? Tell us in one sentence:</label>
+          <form id="concernForm" class="planner-input-row">
+            <input
+              id="concernInput"
+              class="input-field"
+              type="text"
+              placeholder="e.g., My 4-year-old refuses to leave the playground..."
+              autocomplete="off"
+            />
+            <button class="btn btn-primary" type="submit">Build 10-Min Moment</button>
+          </form>
+          <div class="prompt-chips">
+            <button type="button" class="chip-btn" data-prompt="My 4-year-old struggles to take turns with toys">Struggles to take turns</button>
+            <button type="button" class="chip-btn" data-prompt="My 4-year-old gets frustrated when losing a game">Gets mad when losing</button>
+            <button type="button" class="chip-btn" data-prompt="My 4-year-old won't leave the playground without crying">Leaving the playground</button>
+            <button type="button" class="chip-btn" data-prompt="My 4-year-old won't try a single bite of new foods">Trying new foods</button>
+          </div>
+        </div>
+
+        <!-- Ready-Made Skill Packs -->
+        <div class="section-header">
+          <h2>Ready-Made Skill Packs</h2>
+          <span>Pre-vetted clips · Start in 1 tap</span>
+        </div>
+        <div class="packs-grid" id="packsGrid"></div>
+      </section>
+
+      <!-- ==================== VIEW 2: GUIDED 3-BEAT PLAN ==================== -->
+      <section class="view" id="view-plan">
+        <div id="activePlanContainer"></div>
+      </section>
+
+      <!-- ==================== VIEW 3: KIDS HOME ==================== -->
+      <section class="view" id="view-kids">
+        <div class="kids-home-shell">
+          <div class="kids-header">
+            <div>
+              <span class="tag tag-sage">Parent-Approved Only · Zero Search</span>
+              <h1 class="kids-title" id="kidsGreeting">Maya’s Story Shelf</h1>
+            </div>
+            <button type="button" class="hold-exit-btn" id="holdExitBtn" title="Press and hold 1.5 seconds to return to Parent Home">
+              <span class="hold-exit-fill" id="holdExitFill"></span>
+              <span style="position:relative;z-index:1;">Hold for Parent</span>
+            </button>
+          </div>
+          <p style="margin-top:0;color:var(--ink-muted);font-size:0.9rem;">
+            Only today’s parent-approved stories appear here. Pick one story, watch together, then the curtain closes for play!
+          </p>
+          <div class="kids-shelf" id="kidsShelf"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: COMMUNITY FIELD NOTES ==================== -->
+      <section class="view" id="view-community">
+        <div class="section-header" style="margin-top:0;">
+          <h2>Parent Field Notes</h2>
+          <span>Real tweaks that worked offline</span>
+        </div>
+        <p style="margin-top:0;color:var(--ink-muted);font-size:0.92rem;">
+          Skip noisy forums. Browse short observations linked directly to the skill you’re practicing—and save a parent’s tweak straight into your plan.
+        </p>
+
+        <div class="filter-row" id="communityFilters"></div>
+        <div id="fieldNotesList"></div>
+
+        <div class="card" style="margin-top:18px;">
+          <h3 style="margin-top:0;">Share a 2-Sentence Field Note</h3>
+          <form id="fieldNoteForm" style="display:grid;gap:10px;">
+            <div style="display:grid;grid-template-columns:1fr 140px;gap:10px;">
+              <select id="noteSkillSelect" class="input-field" style="min-width:0;">
+                <option value="taking-turns">Taking Turns</option>
+                <option value="waiting-calmly">Waiting Calmly</option>
+                <option value="big-feelings">Big Feelings</option>
+                <option value="helping-tidy">Toy Cleanup</option>
+              </select>
+              <select id="noteOutcomeSelect" class="input-field" style="min-width:0;">
+                <option value="Worked Day 1">Worked Day 1</option>
+                <option value="Worked by Day 2">Worked by Day 2</option>
+                <option value="Great Tweak">Great Tweak</option>
+              </select>
+            </div>
+            <input id="noteSituationInput" class="input-field" type="text" placeholder="What situation came up? (e.g., Sharing blocks with cousin)" required />
+            <textarea id="noteTweakInput" class="input-field" rows="2" placeholder="What small tweak helped it click offline?" required></textarea>
+            <button class="btn btn-sage" type="submit">Post Field Note</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: FAMILY & PLUS ==================== -->
+      <section class="view" id="view-family">
+        <div class="section-header" style="margin-top:0;">
+          <h2>Family Profile & Account</h2>
+          <span id="backendStatusPill" class="tag">Local Preview</span>
+        </div>
+
+        <!-- Parent Account Card (wired to ./api/auth.php on Hostinger) -->
+        <div class="card" id="accountCard">
+          <div id="accountSignedOut">
+            <h3 style="margin-top:0;">Parent Account</h3>
+            <p style="font-size:0.86rem;color:var(--ink-muted);margin:0 0 12px;">
+              Sign in or create a free parent account to save custom Gemini plans, Kids Home approvals, and moments across devices.
+            </p>
+            <div style="display:flex;gap:8px;margin-bottom:12px;">
+              <button type="button" class="filter-pill active" id="authModeLoginBtn">Sign In</button>
+              <button type="button" class="filter-pill" id="authModeRegisterBtn">Create Account</button>
+            </div>
+            <form id="authForm" style="display:grid;gap:10px;">
+              <input id="authDisplayName" class="input-field" type="text" placeholder="Your first name (e.g., Jordan)" style="display:none;" />
+              <input id="authEmail" class="input-field" type="email" placeholder="Email address" required />
+              <input id="authPassword" class="input-field" type="password" placeholder="Password (min 8 chars)" minlength="8" required />
+              <button class="btn btn-primary" type="submit" id="authSubmitBtn">Sign In</button>
+            </form>
+          </div>
+          <div id="accountSignedIn" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <span class="tag tag-sage">Signed In · Synced to MySQL</span>
+                <h3 style="margin:6px 0 2px;" id="signedInName">Jordan</h3>
+                <div style="font-size:0.84rem;color:var(--ink-muted);" id="signedInEmail"></div>
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary" id="logoutBtn">Sign Out</button>
+            </div>
+          </div>
+          <div id="systemHealthBar" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);display:flex;flex-wrap:wrap;gap:6px;font-size:0.78rem;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Child Profile</h3>
+          <form id="familyProfileForm" style="display:grid;grid-template-columns:1fr 110px auto;gap:10px;align-items:end;">
+            <div>
+              <label for="childNameInput" style="font-size:0.82rem;font-weight:700;display:block;margin-bottom:4px;">Child’s Name</label>
+              <input id="childNameInput" class="input-field" style="width:100%;min-width:0;" type="text" />
+            </div>
+            <div>
+              <label for="childAgeInput" style="font-size:0.82rem;font-weight:700;display:block;margin-bottom:4px;">Age</label>
+              <select id="childAgeInput" class="input-field" style="width:100%;min-width:0;">
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" type="submit">Save</button>
+          </form>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+
+          <h4 style="margin:0 0 10px;">YouTube Embed Guardrails</h4>
+          <label style="display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:0.92rem;">
+            <input type="checkbox" id="toggleAdBuffer" checked />
+            <span><strong>Parent Pre-Roll Ad Buffer:</strong> Show a 1-tap reminder to skip YouTube ads before handing over the screen.</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;font-size:0.92rem;">
+            <input type="checkbox" id="toggleCurtainGuard" checked />
+            <span><strong>Scene-End Curtain Guard:</strong> Drop the “Screen Off → Play” curtain 1.5s before clip end to cover YouTube related-video tiles.</span>
+          </label>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="margin:0;">Moments Practiced Together</h3>
+            <span class="tag tag-sage" id="momentsCountBadge">4 moments</span>
+          </div>
+          <p style="font-size:0.86rem;color:var(--ink-muted);margin:6px 0 12px;">
+            Guilt-free progress log (no punishing streaks—just what helped your child).
+          </p>
+          <div id="checkinLogList"></div>
+        </div>
+
+        <div class="section-header">
+          <h2>KidCurator Plans</h2>
+          <span>What parents pay for once the habit clicks</span>
+        </div>
+        <div class="tier-grid">
+          <div class="tier-card">
+            <span class="tag">Current Plan</span>
+            <h3 style="margin:8px 0 0;">Free Family</h3>
+            <div class="tier-price">$0 <span style="font-size:0.85rem;font-weight:500;color:var(--ink-muted);">/ forever</span></div>
+            <ul class="check-list">
+              <li>✓ 3 custom AI 10-Min Moments / month</li>
+              <li>✓ Starter Ready-Made Skill Packs</li>
+              <li>✓ Kids Home + Theater Mode Curtain</li>
+              <li>✓ Community Field Notes access</li>
+            </ul>
+          </div>
+          <div class="tier-card plus">
+            <span class="tag tag-terracotta">Most Popular</span>
+            <h3 style="margin:8px 0 0;">KidCurator Plus</h3>
+            <div class="tier-price">$6.99 <span style="font-size:0.85rem;font-weight:500;color:var(--ink-muted);">/ mo or $49/yr</span></div>
+            <ul class="check-list">
+              <li>✓ Unlimited tailored AI plans + sibling profiles</li>
+              <li>✓ Full library of 30+ Ready-Made Skill Packs</li>
+              <li>✓ Personalized printable worksheet & token decks</li>
+              <li>✓ Multi-day skill progressions & caregiver share links (nanny/grandparents)</li>
+            </ul>
+            <button type="button" class="btn btn-primary" style="width:100%;" id="previewPlusBtn">Preview Plus Benefits</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-item active" data-view="today">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+          <span>Today</span>
+        </button>
+        <button type="button" class="nav-item" data-view="plan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+          <span>Plan</span>
+        </button>
+        <button type="button" class="nav-item" data-view="kids">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/></svg>
+          <span>Kids Home</span>
+        </button>
+        <button type="button" class="nav-item" data-view="community">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+          <span>Field Notes</span>
+        </button>
+        <button type="button" class="nav-item" data-view="family">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+          <span>Family</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== THEATER MODE OVERLAY ==================== -->
+  <div class="modal-overlay" id="theaterModal" role="dialog" aria-modal="true" aria-label="Theater Mode">
+    <div class="theater-frame">
+      <div class="theater-top">
+        <div>
+          <span class="tag tag-terracotta" id="theaterSliceTag">Scene 0:42 – 2:52</span>
+          <strong id="theaterTitle" style="margin-left:8px;">Pip & Bear Share the Red Dump Truck</strong>
+        </div>
+        <button type="button" class="btn btn-sm btn-secondary" id="closeTheaterBtn">Exit</button>
+      </div>
+
+      <div class="theater-stage">
+        <!-- Simulated Scene Player (or optional Live YouTube Embed) -->
+        <div class="theater-sim-canvas" id="theaterSimCanvas">
+          <div id="theaterSceneArt"></div>
+          <div id="theaterSubtitle" style="margin-top:12px;font-size:1.05rem;font-weight:600;max-width:520px;color:#FAF7F2;"></div>
+          <div style="margin-top:8px;font-size:0.78rem;color:#A9BCC6;" id="theaterModeCaption">
+            Curated scene preview · Curtain auto-drops 1.5s before end to block YouTube related videos
+          </div>
+        </div>
+        <div id="youtubeIframeMount" style="display:none;width:100%;height:100%;"></div>
+
+        <!-- Overlay 1: Parent Pre-Roll Ad Buffer & Setup Cue -->
+        <div class="theater-overlay-card prep-overlay visible" id="theaterPrepOverlay">
+          <span class="tag tag-amber" style="margin-bottom:10px;">Parent Quick Check (10 sec)</span>
+          <h3 style="margin:0 0 8px;font-size:1.25rem;color:#fff;">Say this before pressing play:</h3>
+          <p id="theaterBeforeLine" style="font-family:var(--font-serif);font-size:1.15rem;max-width:480px;margin:0 0 12px;color:#FCECE5;"></p>
+          <p id="theaterAdTip" style="font-size:0.83rem;color:#B9C9D2;max-width:460px;margin:0 0 18px;"></p>
+          <button type="button" class="btn btn-primary" id="startSceneBtn">Start Selected Scene ▶</button>
+        </div>
+
+        <!-- Overlay 2: Mid-Scene Pause & Wonder Prompt -->
+        <div class="theater-overlay-card pause-overlay" id="theaterPauseOverlay">
+          <span class="tag tag-terracotta" style="margin-bottom:8px;">Pause & Wonder Together</span>
+          <h3 style="margin:0 0 8px;font-family:var(--font-serif);font-size:1.35rem;">Quick 15-Second Chat</h3>
+          <p id="theaterPausePrompt" style="font-size:1.05rem;max-width:480px;margin:0 0 18px;"></p>
+          <button type="button" class="btn btn-primary" id="resumeSceneBtn">Resume Final Minute ▶</button>
+        </div>
+
+        <!-- Overlay 3: Curtain-Down Transition Ritual (Covers YouTube End-Screen!) -->
+        <div class="theater-overlay-card curtain-overlay" id="theaterCurtainOverlay">
+          <div style="font-size:2.4rem;margin-bottom:6px;">🌟</div>
+          <span class="tag tag-sage" style="margin-bottom:8px;">Curtain Down · Related Videos Blocked</span>
+          <h2 style="margin:0 0 8px;font-family:var(--font-serif);font-size:1.55rem;">Story Time’s Done — Let’s Play It!</h2>
+          <p id="theaterAfterQuestion" style="max-width:490px;margin:0 0 18px;color:var(--ink-muted);"></p>
+          <div class="action-row" style="justify-content:center;">
+            <button type="button" class="btn btn-sage" id="handoffToOfflineBtn">Screen Off → Start Offline Game</button>
+            <button type="button" class="btn btn-secondary" id="replaySceneBtn">Replay Scene</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="theater-controls">
+        <div class="progress-track">
+          <div class="progress-fill" id="theaterProgressFill"></div>
+          <div class="pause-marker" id="theaterPauseMarker" style="left:52%;" title="Mid-scene discussion pause"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:0.82rem;color:#B8C7CF;">
+          <span id="theaterTimeReadout">Ready · 2 min 10 sec selected slice</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn btn-sm btn-secondary" id="jumpToPauseBtn">Test Pause Cue</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="jumpToCurtainBtn">Test Curtain Handoff</button>
+          </div>
+        </div>
+        <details style="margin-top:10px;font-size:0.8rem;color:#9DB0BA;">
+          <summary style="cursor:pointer;">Optional: Test with a live YouTube Video ID (youtube-nocookie embed)</summary>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <input id="customYoutubeIdInput" class="input-field" style="padding:7px 10px;font-size:0.82rem;" placeholder="Paste 11-char YouTube ID (e.g., dQw4w9WgXcQ)" />
+            <button type="button" class="btn btn-sm btn-primary" id="loadYoutubeIdBtn">Load Embed</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PRINTABLE WORKSHEET MODAL ==================== -->
+  <div class="modal-overlay" id="worksheetModal" role="dialog" aria-modal="true" aria-label="Printable Worksheet">
+    <div class="worksheet-modal-card">
+      <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <strong>Printable Offline Sheet</strong>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-sm btn-primary" id="printWorksheetBtn">Print / Save PDF</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="closeWorksheetBtn">Close</button>
+        </div>
+      </div>
+      <div class="worksheet-sheet" id="worksheetContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "KidCurator AI — Watch Together, Practice Offline",
+  "short_name": "KidCurator",
+  "description": "Turn a short parent-approved video into an offline skill-building moment with your child.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#D96B43",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23D96B43'/%3E%3Ccircle cx='96' cy='82' r='34' fill='%23FAF7F2'/%3E%3Cpolygon points='87,68 115,82 87,96' fill='%23D96B43'/%3E%3Cpath d='M52 138c14-12 30-18 44-18s30 6 44 18' stroke='%23FAF7F2' stroke-width='12' stroke-linecap='round' fill='none'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

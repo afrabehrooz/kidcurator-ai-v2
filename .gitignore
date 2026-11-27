@@ -1,0 +1,6 @@
+# Never commit Hostinger secrets or local environment files
+config.php
+.env
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,19 @@
+# KidCurator AI — Hostinger Apache / LiteSpeed Protection
+Options -Indexes
+
+# Block direct HTTP access to secrets, SQL schema, and git metadata
+<FilesMatch "^(config\.php|config\.example\.php|schema\.sql|\.env|\.gitignore)$">
+  Require all denied
+</FilesMatch>
+
+RedirectMatch 404 /\.git
+
+# Serve PWA manifest with correct MIME type
+AddType application/manifest+json .webmanifest
+
+# Cache static assets politely while keeping HTML & API fresh
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|php)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
